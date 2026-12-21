@@ -403,6 +403,16 @@
     .fbag.show { transform: none; opacity: 1; }
     .fbag em { font-style: normal; background: #fff; color: var(--ink); border-radius: 980px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
 
+    /* Back to top */
+    .totop { position: fixed; right: 20px; bottom: 20px; z-index: 29; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
+      display: grid; place-items: center; background: rgba(29,29,31,.92); color: #fff; font-size: 20px; box-shadow: 0 12px 32px -12px rgba(0,0,0,.5);
+      opacity: 0; pointer-events: none; transform: translateY(16px) scale(.9); transition: opacity .35s, transform .5s var(--ease), bottom .5s var(--ease), background .2s; }
+    .totop.show { opacity: 1; pointer-events: auto; transform: none; }
+    .totop:hover { background: #000; }
+    .totop:focus-visible { outline: 2px solid var(--accent, #0071e3); outline-offset: 3px; }
+    .fbag.show ~ .totop { bottom: 84px; }
+    @media (max-width: 600px) { .totop { right: 14px; bottom: 14px; width: 44px; height: 44px; } .fbag.show ~ .totop { bottom: 76px; } }
+
     /* Dialogs */
     dialog { border: 0; padding: 0; background: #fff; color: var(--ink); }
     dialog::backdrop { background: rgba(0,0,0,.55); animation: bd .4s ease; }
@@ -821,6 +831,7 @@
   </footer>
 
   <button class="fbag" id="fbag" type="button" data-open-bag aria-label="Open your bag"><i class="ph ph-handbag"></i> Bag <em id="fcount">0</em></button>
+  <button class="totop" id="toTop" type="button" aria-label="Back to top" title="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>
   <dialog class="modal" id="productDialog" aria-label="Product details"></dialog>
   <dialog class="lightbox" id="lightbox" aria-label="Photo viewer"></dialog>
   <dialog class="drawer" id="bagDialog" aria-label="Your bag">
@@ -1307,6 +1318,20 @@ const PRODUCTS = [
   if (document.fonts) document.fonts.ready.then(() => primeSizes(false));
   // Cards inserted after the observer was set up
   $$('.rv:not(.in)').forEach(el => io.observe(el));
-  </script>
+  
+  // Back to top
+  (() => {
+    const btn = document.getElementById('toTop'); if (!btn) return;
+    let shown = false, queued = false;
+    const check = () => { queued = false; const on = window.scrollY > window.innerHeight * 0.8; if (on !== shown) { shown = on; btn.classList.toggle('show', on); } };
+    window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(check); } }, { passive: true });
+    btn.addEventListener('click', () => {
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+      btn.blur();
+    });
+    check();
+  })();
+</script>
 </body>
 </html>
